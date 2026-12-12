@@ -234,6 +234,7 @@ export function taskToStructuredContent(task: MotionTask): Record<string, unknow
   return {
     id: task.id,
     name: task.name,
+    description: task.description ?? null,
     status: typeof task.status === 'string' ? task.status : task.status?.name ?? null,
     priority: task.priority ?? null,
     completed: task.completed,
