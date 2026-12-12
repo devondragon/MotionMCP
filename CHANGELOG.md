@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 🐛 Bug Fixes
+
+- **Task descriptions in structured output**: `motion_tasks` `get` and `list` now include `description` in `structuredContent`. It was only in the text output, so MCP clients that read `structuredContent` never saw task descriptions.
+
 ## [2.11.0] - 2026-11-20
 
 ### 🔒 Security

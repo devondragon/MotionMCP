@@ -113,6 +113,18 @@ describe('taskToStructuredContent', () => {
     expect(chunks[1].isFixed).toBe(true);
   });
 
+  it('carries the task description', () => {
+    const task = makeTask({ description: 'Notes for this task' });
+    const sc = taskToStructuredContent(task);
+    expect(sc.description).toBe('Notes for this task');
+  });
+
+  it('nullifies a missing description', () => {
+    const task = makeTask();
+    const sc = taskToStructuredContent(task);
+    expect(sc.description).toBeNull();
+  });
+
   it('projects deadlineType and duration', () => {
     const task = makeTask({ deadlineType: 'HARD', duration: 90 });
     const sc = taskToStructuredContent(task);
