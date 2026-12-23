@@ -12,7 +12,7 @@ MCP server bridging Motion's task management API with LLMs via the Model Context
 # Build & Run
 npm run build              # Compile TypeScript to dist/
 npm run mcp                # Start MCP server (compiled)
-npm run mcp:dev            # Start MCP server (ts-node, no build needed)
+npm run mcp:dev            # Start MCP server (tsx, no build or type check)
 npm run type-check         # Type checking without emitting files
 
 # Testing (vitest)
@@ -48,7 +48,7 @@ Integration tests live in `tests/integration/**/*.integration.test.ts` and use t
 - Integration tests: 60s timeout, sequential execution (rate limits), requires `MOTION_API_KEY` env var
 - Handler tests mock `MotionApiService` and `WorkspaceResolver`; service returns use `ListResult<T>` shape (`{ items, truncation }`)
 - Worker tests cover `src/worker.ts` authentication. They must run in workerd, not Node: `crypto.subtle.timingSafeEqual` is a Workers extension Node does not implement, and the path rewrites depend on Workers `Request`/`URL` semantics. Bindings come from `wrangler.toml` with fake `MOTION_API_KEY`/`MOTION_MCP_SECRET` values injected in the config. The auth tests stub `mcpTransport.handle` so authorized requests are observable; a second block runs unstubbed through the real `createMcpHandler` (initialize, tools/list, schema rejection, 405 on GET/DELETE) and stops short of any tool call that would reach Motion.
-- The config is `.mts` because `@cloudflare/vitest-plugin` is ESM-only and the package is CommonJS.
+- Both vitest configs are `.mts` because they use ESM syntax and the package is CommonJS. `vitest.config.mts` also needs it for `@cloudflare/vitest-plugin`, which is ESM-only.
 
 ## Architecture
 
@@ -113,7 +113,7 @@ Centralized Motion API client (`https://api.usemotion.com/v1`). Features:
 
 ## Build System
 
-- **Two tsconfigs**: `tsconfig.json` (CommonJS, excludes `worker.ts` and `jsonSchemaToZod.ts`) and `tsconfig.worker.json` (ES2022, bundler resolution, Workers types)
+- **Two tsconfigs**: `tsconfig.json` (`module: node16`, which emits CommonJS because `package.json` sets `"type": "commonjs"`; excludes `worker.ts` and `jsonSchemaToZod.ts`) and `tsconfig.worker.json` (ES2022, bundler resolution, Workers types)
 - Stdio server compiles to `dist/`; Wrangler bundles Worker separately
 - Changes to shared code (handlers, services, tools, utils) affect both entry points — always verify both builds pass
 

@@ -1,7 +1,7 @@
 /**
  * Generates src/types/mcp-tool-args.ts from the JSON Schemas in ToolDefinitions.ts.
  *
- * Run: npx tsx scripts/generate-types.ts
+ * Run: npm run generate:types
  *
  * Limitation: handles type, enum, oneOf, array, and nested object schemas.
  * Does NOT handle $ref, allOf, anyOf, not, or additionalProperties — these

@@ -4,10 +4,10 @@ This guide is for contributors and anyone running Motion MCP locally from source
 
 ## Prerequisites
 
-- Node.js 22.12 or newer for development (Node 24 recommended; the repo pins 24 via `mise.toml`).
+- Node.js 22.19 or newer for development (Node 24 recommended; the repo pins 24 via `mise.toml`).
   The published stdio server runs on Node 20+ (its floor comes from `@hono/node-server`, a
   dependency of the MCP SDK), but the dev toolchain does not: `wrangler` and `miniflare`
-  (which `@cloudflare/vitest-plugin` depends on) declare `engines.node >= 22.12`, and
+  (which `@cloudflare/vitest-plugin` depends on) declare `engines.node >= 22.19`, and
   `npm test` boots workerd for the Worker test project. `agents` and
   `@modelcontextprotocol/server` are dev dependencies because only the Worker imports them
   and Wrangler bundles the Worker at deploy time; keep Worker-only packages there so
@@ -39,7 +39,7 @@ Important environment variables:
 
 You can run in TypeScript dev mode (fast iteration) or build and run the compiled JS.
 
-- Dev mode (ts-node):
+- Dev mode (tsx, which runs the TypeScript without type-checking it; use `npm run type-check` for that):
 ```bash
 npm run mcp:dev
 ```

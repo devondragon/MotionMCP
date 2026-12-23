@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 🔄 Changed
+
+- **TypeScript 5.9 → 7.1**: TypeScript 7 removed `moduleResolution: node`, so `tsconfig.json` now uses `node16` for `module` and `moduleResolution` and lists `node` in `types`. The compiled JavaScript in `dist/` is identical to the TypeScript 5.9 output. (#185)
+- **vitest 4.1 → 5.1**: no test changes were needed. (#185)
+- **`npm run mcp:dev` runs through `tsx` instead of `ts-node`**: `ts-node` depends on a compiler API that TypeScript 7 does not provide. `tsx` does not type-check, so run `npm run type-check` separately. `tsx` is now a dev dependency; `generate:types` previously fetched it through `npx`. (#185)
+
 ## [2.12.0] - 2026-12-22
 
 ### 🔒 Security
