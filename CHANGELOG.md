@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 🔒 Security
+
+- **Dependency updates clear all 7 `npm audit` findings**: transitive fixes for `cross-spawn` (7.1.2, Windows command injection), `hono` (4.13.28), `ws` (8.23.1), and `semver` (7.8.6), plus `axios` 1.21 → 1.22, `agents` 0.34 → 0.38, `@modelcontextprotocol/server` 2.4.0 → 2.6.0, `wrangler` 4.166 → 4.177, and `@cloudflare/vitest-plugin` 1.9 → 1.13. `@modelcontextprotocol/sdk` stays at 1.32.2, the exact version `agents` 0.38.1 requires as a peer.
+
 ### 🐛 Bug Fixes
 
 - **Task descriptions in structured output**: `motion_tasks` `get` and `list` now include `description` in `structuredContent`. It was only in the text output, so MCP clients that read `structuredContent` never saw task descriptions.
