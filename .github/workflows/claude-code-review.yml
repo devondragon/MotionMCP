@@ -12,6 +12,8 @@ on:
 
 jobs:
   claude-review:
+    # Dependabot runs cannot read repository secrets, and the action rejects bot actors by default.
+    if: github.actor != 'dependabot[bot]'
     # Optional: Filter by PR author
     # if: |
     #   github.event.pull_request.user.login == 'external-contributor' ||
