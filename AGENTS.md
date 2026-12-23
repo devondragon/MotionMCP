@@ -13,7 +13,7 @@
 - Entry point: `src/mcp-server.ts` (stdio MCP server)
 
 ## Build, Test, and Development Commands
-- `npm run mcp:dev` — run server via ts-node (fast dev)
+- `npm run mcp:dev` — run server via tsx (fast dev)
 - `npm run build` — compile TypeScript to `dist/`
 - `npm run mcp` — run compiled server (`dist/mcp-server.js`)
 - `npm run watch` — incremental TypeScript compilation
