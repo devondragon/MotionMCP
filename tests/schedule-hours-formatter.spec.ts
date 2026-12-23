@@ -21,11 +21,13 @@ describe('formatScheduleList working hours', () => {
       },
     ] as MotionSchedule[];
 
-    const out = text(formatScheduleList(schedules));
-    expect(out).toContain('Work hours (America/Denver)');
-    expect(out).toContain('Mon 09:00-17:00');
-    expect(out).toContain('Fri 09:00-12:00');
-    expect(out).not.toContain('Wed'); // no wednesday slot
+    // Check only the schedule line: the header above it names today's weekday.
+    const line = text(formatScheduleList(schedules))
+      .split('\n')
+      .find((l) => l.includes('Work hours'));
+    expect(line).toBe(
+      '- Work hours (America/Denver) | Mon 09:00-17:00, Tue 09:00-17:00, Fri 09:00-12:00',
+    );
   });
 
   it('joins multiple slots in a day with a slash', () => {
