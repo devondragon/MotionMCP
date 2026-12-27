@@ -24,7 +24,7 @@ npm run test:integration   # Integration tests (requires MOTION_API_KEY in .env)
 
 # Worker (Cloudflare)
 npm run worker:dev             # Local Worker at http://localhost:8787
-npm run worker:deploy          # Deploy to Cloudflare
+npm run worker:deploy          # Deploy to Cloudflare from this checkout (releases use the Deploy workflow)
 npm run worker:type-check      # Type-check Worker code (separate tsconfig)
 
 # Verify both entry points compile
@@ -35,6 +35,8 @@ timeout 3s npm run mcp
 ```
 
 Releasing (version bump, tag, GitHub release, npm publish, Worker deploy) is documented step by step in `DEVELOPER.md` under "Releasing".
+
+`.github/workflows/deploy.yml` deploys the Worker when a maintainer starts it; merging deploys nothing. A deploy tool outside this repository reads its inputs, run name, and step names, so don't rename them.
 
 ## Testing
 

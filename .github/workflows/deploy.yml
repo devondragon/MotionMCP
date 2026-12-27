@@ -1,0 +1,97 @@
+# Deploys the Worker (wrangler.toml) to the maintainer's Cloudflare account. It runs only when
+# someone with write access starts it, from the Actions page or with the maintainer's deploy tool.
+# Merges deploy nothing. The Cloudflare token is a secret of the environment `production`, which only
+# main can use, so pull requests and forks never get it.
+#
+# The deploy tool reads the inputs, the run's name, and these step names, so keep them as they are:
+# Check the request, Test, Deploy, Roll back. deploy-steps.sh is a copy that several projects share,
+# so do not edit it here.
+name: Deploy
+run-name: ${{ format('{0} {1} {2}', inputs.action, inputs.environment, inputs.request) }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      action: {type: choice, options: [deploy, rollback], default: deploy}
+      environment: {type: choice, options: [prod], default: prod}
+      commit: {type: string, default: ''}      # the full commit
+      version: {type: string, default: ''}     # for a rollback
+      ignore_migrations: {type: boolean, default: false}  # not used: the Worker has no database
+      request: {type: string, default: ''}     # the deploy tool finds its run by this
+      live: {type: string, default: ''}        # the version that the deploy tool saw as live
+
+permissions: {contents: read}
+
+# One run at a time, and a run that started is never cancelled.
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    env:
+      ACTION: ${{ inputs.action }}
+      ENVIRONMENT: ${{ inputs.environment }}
+      COMMIT: ${{ inputs.commit }}
+      VERSION: ${{ inputs.version }}
+      IGNORE_MIGRATIONS: ${{ inputs.ignore_migrations }}
+      REQUEST: ${{ inputs.request }}
+      LIVE: ${{ inputs.live }}
+      # The name in wrangler.toml.
+      WORKER: motion-mcp-server
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The script is copied away from the checkout first, so an older commit still gets main's. With
+      # LIVE it asks Cloudflare whether that version is still live. No other run can change it from
+      # here on, because this one has the concurrency group.
+      - name: Check the request
+        run: |
+          cp .github/deploy-steps.sh "$RUNNER_TEMP/"
+          bash "$RUNNER_TEMP/deploy-steps.sh" check
+          if [ "$ACTION" = deploy ]; then git checkout --detach "$COMMIT"; fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - uses: actions/setup-node@v7
+        if: env.ACTION == 'deploy'
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+        if: env.ACTION == 'deploy'
+
+      # What CI runs. There is no separate build: Wrangler bundles the Worker in Deploy.
+      - name: Test
+        if: env.ACTION == 'deploy'
+        run: |
+          npm run type-check
+          npm run worker:type-check
+          npm run test:types
+          npm run build
+          npm test
+
+      # The message is how the deploy tool knows which commit is live.
+      - name: Deploy
+        if: env.ACTION == 'deploy'
+        run: npx wrangler deploy --message "commit=$COMMIT"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # Cloudflare refuses a version from before the newest Durable Object migration in wrangler.toml.
+      - name: Roll back
+        if: env.ACTION == 'rollback'
+        run: bash "$RUNNER_TEMP/deploy-steps.sh" rollback
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### 🔄 Changed
 
+- **The Worker can be deployed from GitHub Actions**: the new `Deploy` workflow runs CI's checks and then `wrangler deploy`, or rolls back to an earlier version. Only a maintainer can start it, and merging deploys nothing. `npm run worker:deploy` works as before.
 - **TypeScript 5.9 → 7.1**: TypeScript 7 removed `moduleResolution: node`, so `tsconfig.json` now uses `node16` for `module` and `moduleResolution` and lists `node` in `types`. The compiled JavaScript in `dist/` is identical to the TypeScript 5.9 output. (#185)
 - **vitest 4.1 → 5.1**: no test changes were needed. (#185)
 - **`npm run mcp:dev` runs through `tsx` instead of `ts-node`**: `ts-node` depends on a compiler API that TypeScript 7 does not provide. `tsx` does not type-check, so run `npm run type-check` separately. `tsx` is now a dev dependency; `generate:types` previously fetched it through `npx`. (#185)
