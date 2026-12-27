@@ -192,7 +192,7 @@ This is separate from the main `npm run type-check` / `npm run build` which comp
 
 ## Releasing
 
-A release is a version-bump PR, a git tag, a GitHub release, an npm publish, and a Worker redeploy. Nothing automates the last three; CI only builds and tests. Both entry points read `serverInfo.version` from `package.json` at runtime (`src/worker.ts` via a JSON import, `src/mcp-server.ts` via `require`), and a workerd test asserts the advertised version matches, so no source file needs a version edit.
+A release is a version-bump PR, a git tag, a GitHub release, an npm publish, and a Worker redeploy. Someone starts each of the last three by hand: merging deploys nothing, and CI only builds and tests. Both entry points read `serverInfo.version` from `package.json` at runtime (`src/worker.ts` via a JSON import, `src/mcp-server.ts` via `require`), and a workerd test asserts the advertised version matches, so no source file needs a version edit.
 
 Version scheme: minor bumps so far, including for Worker-only breaking changes (2.9.0 changed the SSE credential, 2.10.0 dropped the SSE transport). Bump the major only for a change that breaks the npm stdio server's tool contract.
 
@@ -227,15 +227,16 @@ Version scheme: minor bumps so far, including for Worker-only breaking changes (
    npm publish
    ```
 
-6. Redeploy the Worker and verify it:
+6. Redeploy the Worker and verify it. The `Deploy` workflow (`.github/workflows/deploy.yml`) runs CI's checks and then `wrangler deploy` for a commit of `main`. It needs the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the GitHub environment `production`. `npm run worker:deploy` still deploys from a checkout:
 
    ```bash
-   npm run worker:deploy
+   gh workflow run deploy.yml -f action=deploy -f environment=prod -f commit="$(git rev-parse 'vX.Y.Z^{commit}')"
+   gh run watch                                                       # pick the Deploy run, and wait for it to end
    curl https://motion-mcp-server.YOUR_SUBDOMAIN.workers.dev/health   # {"status":"ok",...}
    npx wrangler tail motion-mcp-server --format json                  # then make a call from a connector
    ```
 
-   The tail entry for that call should show `"executionModel": "stateless"`, a 200, no exceptions, and the `scriptVersion.id` printed by the deploy. An unauthenticated `POST /mcp` should return 404.
+   The tail entry for that call should show `"executionModel": "stateless"`, a 200, no exceptions, and the `scriptVersion.id` printed in the `Deploy` step. An unauthenticated `POST /mcp` should return 404.
 
 ## Troubleshooting
 
